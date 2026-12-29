@@ -15,14 +15,15 @@ from boost_rank import compare
 model=json.load(open('boost_model.json'))
 def analyze(inputs):
     functions=[]
-    for i,source in enumerate(json.loads(inputs)):
-        label='AB'[i]
+    sources=json.loads(inputs)
+    for i,source in enumerate(sources):
+        label='Revision '+'AB'[i]+' · ' if len(sources)==2 else ''
         try:
             functions.append(parse_function(source))
         except SyntaxError as e:
-            return json.dumps(dict(error=f"{label} · Line {e.lineno}: {e.msg}"))
+            return json.dumps(dict(error=f"{label}Line {e.lineno}: {e.msg}"))
         except (RecursionError,ValueError) as e:
-            return json.dumps(dict(error=f"{label} · {e}"))
+            return json.dumps(dict(error=f"{label}{e}"))
     out=dict(metrics=[measure(f) for f in functions])
     if len(functions)==2:
         try:

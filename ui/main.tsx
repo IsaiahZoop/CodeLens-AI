@@ -48,6 +48,16 @@ const initial = (index: number) => ({
 const pretty = (k: string) =>
   (
     ({
+      Eq: "Equal (==)",
+      NotEq: "Not equal (!=)",
+      Lt: "Less than (<)",
+      LtE: "Less than or equal (<=)",
+      Gt: "Greater than (>)",
+      GtE: "Greater than or equal (>=)",
+      Is: "Identity (is)",
+      IsNot: "Identity (is not)",
+      In: "Membership (in)",
+      NotIn: "Membership (not in)",
       nodes: "AST nodes",
       nesting: "Max nesting depth",
       bool_links: "Boolean links",
@@ -84,38 +94,74 @@ function Gauge({ value }: { value: number }) {
 }
 function Details({ r }: { r: Result }) {
   const [a, b] = r.metrics;
+  const [only, setOnly] = useState(false);
+  const keys = Object.keys(a);
+  const changed = keys.filter((k) => b && b[k] !== a[k]);
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Measurement</th>
-          <th>{b ? "A" : "Value"}</th>
-          {b && (
-            <>
-              <th>B</th>
-              <th>Change</th>
-            </>
-          )}
-        </tr>
-      </thead>
-      <tbody>
-        {Object.keys(a).map((k) => (
-          <tr key={k}>
-            <td>{pretty(k)}</td>
-            <td>{a[k]}</td>
-            {b && (
-              <>
-                <td>{b[k]}</td>
-                <td>
-                  {b[k] > a[k] ? "+" : ""}
-                  {b[k] - a[k]}
-                </td>
-              </>
-            )}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <div className="filterbar">
+        <span>
+          {b
+            ? changed.length + " of " + keys.length + " changed"
+            : keys.length + " structural measurements"}
+        </span>
+        {b && (
+          <label>
+            <input
+              type="checkbox"
+              checked={only}
+              onChange={(e) => setOnly(e.target.checked)}
+            />
+            Changed only
+          </label>
+        )}
+      </div>
+      <div
+        key={String(only)}
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable measurements"
+        className="measurements"
+      >
+        <table aria-label="Function metrics">
+          <thead>
+            <tr>
+              <th scope="col">Measurement</th>
+              <th scope="col">{b ? "A" : "Value"}</th>
+              {b && (
+                <>
+                  <th scope="col">B</th>
+                  <th scope="col">B − A</th>
+                </>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {(only ? changed : keys).map((k) => {
+              const diff = b ? b[k] - a[k] : 0;
+              return (
+                <tr key={k} className={diff ? "diff" : ""}>
+                  <th scope="row">{pretty(k)}</th>
+                  <td>{a[k]}</td>
+                  {b && (
+                    <>
+                      <td>{b[k]}</td>
+                      <td>
+                        {diff > 0 ? "+" : ""}
+                        {diff}
+                      </td>
+                    </>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {only && !changed.length && (
+          <p className="nochanges">All 26 measurements match.</p>
+        )}
+      </div>
+    </>
   );
 }
 function Results({ r, more }: { r: Result; more: () => void }) {
@@ -371,19 +417,22 @@ function App() {
     if (mode < 2 && !busy && !d.saved) run();
   }, [mode, busy]);
   useEffect(() => {
-    if (modal) dialog.current?.showModal();
-    else dialog.current?.close();
+    if (modal) {
+      dialog.current?.showModal();
+      dialog.current?.querySelector<HTMLElement>(".measurements")?.focus();
+    } else dialog.current?.close();
   }, [modal]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (e.key === "Escape") toggle(false);
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && mode < 2 && !modal) {
         e.preventDefault();
+        e.stopPropagation();
         run();
       }
     }
-    document.addEventListener("keydown", keys);
-    return () => document.removeEventListener("keydown", keys);
+    document.addEventListener("keydown", keys, true);
+    return () => document.removeEventListener("keydown", keys, true);
   });
   const edit = (i: number, v: string) =>
     update({ pair: d.pair.map((s, j) => (j === i ? v : s)) });
@@ -401,6 +450,7 @@ function App() {
             {[ScanLine, GitCompareArrows, ChartNoAxesColumn].map((Icon, i) => (
               <a
                 key={i}
+                aria-current={mode === i ? "page" : undefined}
                 className={mode === i ? "active" : ""}
                 href={"#" + pages[i]}
               >
@@ -434,8 +484,8 @@ function App() {
                 <h1>{cmp ? "Compare revisions" : "Analyze function"}</h1>
                 <p>
                   {cmp
-                    ? "See which version more closely resembles a historical repair."
-                    : "Explore the complexity and structure of a Python function."}
+                    ? "Compare two Python functions with the same name."
+                    : "Paste a Python function or try an example to explore its structure."}
                 </p>
               </div>
               <div className="actions">
@@ -581,6 +631,7 @@ function App() {
         </footer>
       </main>
       <dialog
+        aria-labelledby="dialog-title"
         ref={dialog}
         onCancel={() => open("")}
         onClick={(e) => {
@@ -589,7 +640,7 @@ function App() {
       >
         <div className="modal">
           <div className="panelhead">
-            <h2>{modal}</h2>
+            <h2 id="dialog-title">{modal}</h2>
             <button aria-label="Close" onClick={() => open("")}>
               <X />
             </button>
@@ -617,7 +668,7 @@ function App() {
               </p>
             </>
           ) : (
-            d.result?.metrics && <Details r={d.result} />
+            modal && d.result?.metrics && <Details r={d.result} />
           )}
         </div>
       </dialog>
