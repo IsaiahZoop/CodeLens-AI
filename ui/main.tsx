@@ -620,6 +620,9 @@ function App() {
           </>
         )}
         <footer>
+          <a href="./notices.txt" target="_blank" rel="noreferrer">
+            Third-party notices ↗
+          </a>
           <span>
             <LockKeyhole />
             Your code stays in this browser.

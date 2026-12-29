@@ -1,5 +1,7 @@
 # CodeLens AI
 
+[Try CodeLens AI](https://isaiahzoop.github.io/CodeLens-AI/) · [Compare revisions](https://isaiahzoop.github.io/CodeLens-AI/#compare) · [Model report](https://isaiahzoop.github.io/CodeLens-AI/#report)
+
 Explore a Python function's structure and compare two revisions with an experimental model trained on historical bug fixes. The app runs in the browser. Pasted functions are parsed locally and never executed.
 
 ## Try it in a minute
