@@ -1,0 +1,41 @@
+{
+  "sha256": "1af352626c98a0fe7fdc7cb25e5281cdbac235f48cb8d996e8708b3a4ff03b7a",
+  "counts": {
+    "rows": 5007,
+    "scope_excluded": 342,
+    "candidate_pairs": 3387,
+    "same_current_features": 2180,
+    "fix_larger_ast": 2145,
+    "same_ast_size": 402,
+    "invalid_or_not_single_function": 1175,
+    "identical_ast": 76,
+    "duplicate_pair": 27
+  },
+  "project_count": 24,
+  "projects": {
+    "pandas": 1177,
+    "cpython": 570,
+    "django": 425,
+    "ansible": 336,
+    "scikit-learn": 297,
+    "airflow": 286,
+    "black": 63,
+    "numpy": 60,
+    "scrapy": 37,
+    "openstack": 27,
+    "openpilot": 21,
+    "keras": 17,
+    "luigi": 15,
+    "matplotlib": 12,
+    "spacy": 10,
+    "tensorflow": 9,
+    "cookiecutter": 7,
+    "tqdm": 5,
+    "fastapi": 3,
+    "tornado": 3,
+    "aws-sam-cli": 2,
+    "pysnooper": 2,
+    "sanic": 2,
+    "requests": 1
+  }
+}
