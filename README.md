@@ -1,44 +1,52 @@
 # CodeLens AI
 
-CodeLens measures the structure of Python code without executing it. The long-term goal is a free browser demo where reviewers can inspect a prediction and the evidence behind it. An experimental ranking model is available locally.
+Explore a Python function's structure and compare two revisions with an experimental model trained on historical bug fixes. The app runs in the browser. Pasted functions are parsed locally and never executed.
 
-## Try it locally
+## Try it in a minute
 
-Use Python 3.10 or newer. No packages are required. On Windows, double-click check.cmd to run the example and tests together. From a terminal in this folder, run
+Install Node.js 22 and run these commands from the repository root.
 
-    python analyzer.py sample.py
-    python -m unittest -v
+```sh
+npm ci
+npm run build
+npm start
+```
 
-Expected sample output
+Open [the local preview](http://127.0.0.1:4173). The build includes Python, the feature extractor and the trained model. No API key, Python installation or training dataset is needed to try the interface.
 
-    if statements = 1
-    loops = 2
+1. **Analyze** the order-total example. Its estimated cyclomatic complexity is 5. Edit the function, then press Ctrl+Enter to recompute its 26 structural metrics.
+2. **Compare** the nested-search revisions. The model favors B. Swap the inputs and the margin changes from approximately +0.440 to −0.440. Open **Compare all 26 metrics** and check **Changed only** to inspect the differences.
+3. **Model report** compares the experiments with a simple baseline and describes where the model struggles.
 
-## Why parse the code?
+## How it works
 
-Searching for the word "for" would count a comment like "# for later". Python's parser builds an abstract syntax tree (AST) that distinguishes executable statements from text. The analyzer walks the tree and counts each matching statement once, including nested statements. Each elif is another If node. We count for, async for and while statements. Comprehensions use a separate syntax and are excluded.
+React and TypeScript manage the workspace, and CodeMirror provides Python editing. A Web Worker runs the same Python syntax-tree extractor used for training via Pyodide. A portable ensemble compares 73 feature differences, including the 26 measurements shown in the UI. The table describes structural differences. It does not attribute the model's decision to those individual changes.
 
-## What the tests prove
+## What the model learned
 
-The tests cover nested and asynchronous loops, comments, strings, comprehensions, elif, invalid syntax and a snippet that would raise an exception if executed. They verify the measurements. Changing a comparison from == to != can leave both counts unchanged while reversing a function's behavior.
+On 2,983 repair pairs from 24 projects, gradient boosting earned **70.57%** in nested project-grouped cross-validation. Always choosing the larger syntax tree earned **69.14%**. Each tie counts for half a point.
 
-## Machine learning research
+When a fix made the tree smaller, the model earned only 73 points on 740 pairs. On 40 independent QuixBugs examples, its entire advantage over the size rule came from resolving one tie. A ranking margin does not measure the probability of a bug. Use tests to verify behavior.
 
-See [the design and reproduction steps](ML_DESIGN.md) and [dataset audit](audit.json). The proposed model compares revisions of a Python function. The first training run is complete. Deployment is pending.
+| Engineering evidence | Where to look |
+| --- | --- |
+| Input validation, deduplication and evaluation groups | [Data preparation](PREPARATION.md) |
+| Research question and sources | [Design](ML_DESIGN.md) |
+| Logistic regression and error analysis | [First experiment](RESULTS.md) |
+| Tuning, baselines and external evaluation | [Experiment report](EXPERIMENTS.md) |
+| Local runtime and browser regression checks | [Web guide](WEB.md) |
 
-## Two modes and training data
+## Verify the implementation
 
-See [the preparation guide](PREPARATION.md) for the single-function and revision commands, feature definitions, data checks and evaluation folds.
+Use Python 3.12 in a virtual environment for the Python suite.
 
-## First trained model
+```sh
+python -m pip install -r experiment-requirements.txt
+python -m unittest -v
+```
 
-See [experimental results](RESULTS.md) for reproduction and limitations. The larger-tree rule beat our first logistic model.
+Data-dependent checks skip when their local artifacts are absent. Follow the preparation and experiment guides to reproduce those artifacts. Raw datasets, local environments and generated builds are excluded from Git.
 
+## Development workflow
 
-## Optimization experiments
-
-See [boosting, forests and external validation](EXPERIMENTS.md). Double-click try_boost.cmd to compare the example revisions locally.
-
-## Interactive workspace
-
-See [browser setup and verification](WEB.md). Run npm ci, npm run build and npm start for a local preview.
+This project uses AI-assisted development. The project owner directs product choices and reviews the work. Codex assists with implementation, experiments and testing. The first source import captures the existing workspace together so later commits show individual changes.

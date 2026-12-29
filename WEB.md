@@ -13,3 +13,19 @@ runtime.mjs copies the existing Python modules, boosting export and Pyodide runt
 - The initial order total has complexity 5, 10 statements and 89 nodes.
 - Compare starts with nested search. B is favored by about 0.440. Swapping changes the sign. Identical code should tie.
 - Check syntax errors, examples, metric details and report. Run .venv/Scripts/python.exe -m unittest for the Python suite. Review third-party attribution before public release.
+
+## Metrics dialog regression checks
+
+Repeat after changing dialog styles or editor shortcuts. Test a short desktop window and a 360 × 640 phone viewport.
+
+| Action | Expected behavior |
+| --- | --- |
+| Analyze → View all 26 metrics | Scroll with the wheel or press End. The final Membership (not in) row is visible and headers stay pinned. |
+| Escape | Focus returns to the button that opened the dialog. Reopening starts at the top. |
+| Edit the function to contain invalid syntax and press Ctrl+Enter | The old score disappears. The error includes a line number and the shortcut leaves the code intact. |
+| Compare → Load example → Order total → Compare all 26 metrics | The sample has 89 and 104 AST nodes. The last row remains reachable. Changed only displays eight measurements. |
+| Swap the order-total revisions | The node delta goes from +15 to −15 and the preference reverses. |
+| Compare functions with different names | Show a validation error. |
+| Compare identical functions | Show no preference, zero margin and a clear empty state under Changed only. |
+
+The scrolling bug came from clipping long content inside the fixed-height dialog. The measurement region now scrolls independently of the title and controls. Signed differences use B minus A. A higher count is neither inherently good nor bad.
